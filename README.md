@@ -29,6 +29,10 @@ Dexed Forks
 
 Changelog
 ---------
+#### Unreleased
+* Optional FxmeNet support (`-DDEXED_FXMENET=ON`, off by default): the operator meters, the VU meter and
+  the keyboard work when Dexed's audio runs on an FxmeNet server. See [doc/FxmeNet.md](doc/FxmeNet.md)
+
 #### Version 1.1.1
 * Better preset import from previous (1.0.x) version
 * Fix cartridge saving from DAW settings
@@ -129,3 +133,10 @@ Then you crate the cmake build files that are will be created in the build direc
 If you get missing header compilation errors, be sure to check the [known Linux dependencies](https://github.com/asb2m10/dexed/wiki/Linux-build-dependencies) based on your distribution for Linux.
 
 Binaries will be found in `~/dexed/build/source/Dexed_artefacts/*`
+
+#### FxmeNet support (optional)
+
+Dexed can be built to work with [FxmeNet](https://github.com/odoare/FxmeNet), which runs a plugin's audio on
+a server of the local network while its editor stays in the DAW (operator meters and keyboard included).
+This is off by default and changes nothing otherwise. Add `-DDEXED_FXMENET=ON` to the `cmake` line above, see
+[doc/FxmeNet.md](doc/FxmeNet.md).

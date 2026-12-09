@@ -39,6 +39,10 @@
 #include "midi/MidiCCHandler.h"
 #include "debugger/MemoryLogger.h"
 
+#if DEXED_FXMENET
+#include "fxmenet/DexedFxmeNet.h"
+#endif
+
 #if JUCE_MSVC
     #pragma comment (lib, "kernel32.lib")
     #pragma comment (lib, "user32.lib")
@@ -125,6 +129,10 @@ DexedAudioProcessor::DexedAudioProcessor()
 
     mtsClient = NULL;
     mtsClient = MTS_RegisterClient();
+
+#if DEXED_FXMENET
+    fxmeNet = std::make_unique<DexedFxmeNet>(*this);
+#endif
 }
 
 DexedAudioProcessor::~DexedAudioProcessor() {
@@ -171,6 +179,12 @@ void DexedAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock) 
     lfo.reset(activeProgram.getParameters(137));
 
     command.reset();
+
+#if DEXED_FXMENET
+    // FxmeNet sets the role (source or mirror) before prepareToPlay
+    if (fxmeNet)
+        fxmeNet->prepareToPlay();
+#endif
 }
 
 void DexedAudioProcessor::releaseResources() {
@@ -502,6 +516,14 @@ bool DexedAudioProcessor::peekVoiceStatus() {
     if ( currentNote == -1 )
         return false;
 
+#if DEXED_FXMENET
+    // FxmeNet mirror: no voice plays in this copy, the levels are the server's.
+    if ( fxmeNet && fxmeNet->isMirror() ) {
+        fxmeNet->readLevels(voiceStatus, vuSignal);
+        return true;
+    }
+#endif
+
     // we are trying to find the last "keydown" note
     int note = currentNote;
     for (int i = 0; i < MAX_ACTIVE_NOTES; i++) {
@@ -526,6 +548,12 @@ bool DexedAudioProcessor::peekVoiceStatus() {
 
     return true;
 }
+
+#if DEXED_FXMENET
+juce::VST3ClientExtensions* DexedAudioProcessor::getVST3ClientExtensions() {
+    return fxmeNet ? fxmeNet->getVST3ClientExtensions() : nullptr;
+}
+#endif
 
 bool DexedAudioProcessor::isBusesLayoutSupported(const BusesLayout &layouts) const {
     return layouts.getMainOutputChannelSet() == AudioChannelSet::mono()

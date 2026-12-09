@@ -112,6 +112,37 @@ target_compile_definitions(${BaseTargetName} PUBLIC
     # JUCE_COREGRAPHICS_RENDER_WITH_MULTIPLE_PAINT_CALLS=1     # REVERT BACK SINCE THERE IS AN ISSUE WITH JUCE 7.0.0
 )
 
+# Optional FxmeNet support (https://github.com/odoare/FxmeNet), see doc/FxmeNet.md.
+# Off by default: a normal build is unchanged and downloads nothing more.
+option(DEXED_FXMENET "Make Dexed FxmeNet-aware (VST3 format, see doc/FxmeNet.md)" OFF)
+
+if(DEXED_FXMENET)
+    if(CMAKE_VERSION VERSION_LESS 3.18)
+        message(FATAL_ERROR "DEXED_FXMENET needs CMake 3.18 or later")
+    endif()
+    if(DEXED_SKIP_VST3)
+        message(WARNING "DEXED_FXMENET without the VST3 format: FxmeNet only hosts VST3 plugins")
+    endif()
+
+    # Only headers of FxmeTools are used (its FxmeNet bridge and the JUCE-free
+    # classes it builds on): the sources are populated and nothing of it is built.
+    # To use a checkout of your own: -DFETCHCONTENT_SOURCE_DIR_FXMETOOLS=/path/to/FxmeTools
+    include(FetchContent)
+    FetchContent_Declare(FxmeTools
+        GIT_REPOSITORY https://github.com/odoare/FxmeTools
+        GIT_TAG a7926eb8fb83708cd97ffe474621c286a24713ac
+        GIT_SUBMODULES ""
+        SOURCE_SUBDIR fxme-populate-only)
+    FetchContent_MakeAvailable(FxmeTools)
+    message(STATUS "Building Dexed with FxmeNet support (FxmeTools in ${fxmetools_SOURCE_DIR})")
+
+    target_sources(${BaseTargetName} PRIVATE fxmenet/DexedFxmeNet.cpp)
+    target_include_directories(${BaseTargetName} PRIVATE
+        ${fxmetools_SOURCE_DIR}          # <FxmeTools/net/NetBridge.h>
+        ${fxmetools_SOURCE_DIR}/core)    # <FxmeTools/net/TelemetryRegistry.h> and the like
+    target_compile_definitions(${BaseTargetName} PUBLIC DEXED_FXMENET=1)
+endif()
+
 target_link_libraries(${BaseTargetName} 
 PRIVATE
     juce::juce_audio_basics

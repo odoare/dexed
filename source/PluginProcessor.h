@@ -40,6 +40,10 @@
 #include "core/Program.h"
 #include "util/CommandFifo.h"
 
+#if DEXED_FXMENET
+class DexedFxmeNet;  // fxmenet/DexedFxmeNet.h, see doc/FxmeNet.md
+#endif
+
 struct ProcessorVoice {
     int channel;
     int midi_note;
@@ -186,6 +190,10 @@ public :
     AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override;
     bool peekVoiceStatus();
+#if DEXED_FXMENET
+    // How FxmeNet finds its bridge in the VST3 plugin (doc/FxmeNet.md)
+    juce::VST3ClientExtensions* getVST3ClientExtensions() override;
+#endif
     int updateProgramFromSysex(const uint8 *rawdata);
     void setupStartupCart();
     
@@ -266,6 +274,10 @@ public :
     // TUNING STUFF ====================================================
 private:
     int32_t nextKeydownSeq;;
+#if DEXED_FXMENET
+    // Declared last: it is destroyed first, while what it listens to still exists
+    std::unique_ptr<DexedFxmeNet> fxmeNet;
+#endif
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DexedAudioProcessor)
 

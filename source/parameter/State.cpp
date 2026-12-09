@@ -2,6 +2,10 @@
 #include "parameter/Model.h"
 #include "StateLegacy.h"
 
+#if DEXED_FXMENET
+#include "fxmenet/DexedFxmeNet.h"
+#endif
+
 //==============================================================================
 void DexedAudioProcessor::getStateInformation(MemoryBlock& destData) {
     auto state = parameters.copyState();
@@ -85,6 +89,11 @@ void DexedAudioProcessor::setStateInformation(const void* source, int sizeInByte
                 if (kbmData.isNotEmpty())
                     applyKBMMapping(kbmData.toStdString());
             }
+
+#if DEXED_FXMENET
+            if (fxmeNet)
+                fxmeNet->stateReplaced();
+#endif
         } else if ( xmlState->hasTagName("dexedState") ) {
             // Format is 1.0 legacy
             setStateInformation10(this, xmlState.get());
