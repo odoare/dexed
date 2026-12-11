@@ -2,11 +2,17 @@ FxmeNet support (optional)
 ==========================
 
 [FxmeNet](https://github.com/odoare/FxmeNet) runs the audio of VST3 plugins on a server on the local
-network while their editors stay in the DAW. This is useful to move a heavy session's synths off the
+network while their editors stay in the DAW. This is useful to move a heavy session's synths and effects off the
 DAW's computer, or to share one server between several musicians.
 
 A plugin works under FxmeNet as it is, with generic controls. It can also be made *FxmeNet-aware*, so that
 FxmeNet shows its own editor, which is what this change does for Dexed.
+
+Dexed's basic functions already work under FxmeNet without this change: it plays on the server, and
+its parameters (the voice, the controllers, the effects) can be edited and automated from the DAW.
+What this change adds is what the editor needs beyond the parameters: the operator meters and the
+VU meter, the on-screen keyboard, and the cartridge, program, tuning and MIDI CC mappings reaching
+the server.
 
 The support is **off by default**: nothing changes for a normal build, no source of FxmeNet is
 downloaded and no code of it runs.
